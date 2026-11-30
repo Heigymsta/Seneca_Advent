@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mit Seneca durch den Advent</title>
+<style>
+  :root{
+    --wine:#2a0f1d; --wine2:#4a1c2f; --gold:#f2c14e; --gold-d:#c9962a;
+    --paper:#fbf3de; --ink:#2b1a22; --red:#a82d2d;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; color:#fff;
+    font-family:Georgia,"Palatino Linotype",Palatino,"Times New Roman",serif;
+    background:radial-gradient(ellipse at top,var(--wine2),var(--wine) 72%);
+    padding:20px 14px 40px;
+  }
+  .snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .flake{position:absolute;top:-10px;color:#fff;opacity:.6;animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(105vh) translateX(30px)}}
+  @media (prefers-reduced-motion:reduce){.flake{display:none}}
+  main{position:relative;z-index:1;max-width:860px;margin:0 auto}
+  h1{text-align:center;margin:6px 0 2px;font-size:clamp(1.5rem,4.8vw,2.4rem);color:var(--gold);letter-spacing:.02em}
+  .sub{text-align:center;margin:0 0 14px;opacity:.9;font-style:italic}
+  .bar{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;align-items:center;margin-bottom:16px;font-size:.95rem}
+  .bar label{display:flex;gap:6px;align-items:center;cursor:pointer}
+  .progress{background:rgba(255,255,255,.15);border-radius:999px;padding:4px 12px}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media (min-width:640px){.grid{grid-template-columns:repeat(6,1fr)}}
+  .door{
+    aspect-ratio:1/1;border:0;border-radius:12px;cursor:pointer;position:relative;font:inherit;color:var(--ink);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 2px 6px;
+    background:linear-gradient(145deg,var(--gold),var(--gold-d));
+    box-shadow:0 4px 0 #8a6516,0 6px 12px rgba(0,0,0,.35);transition:transform .15s;
+  }
+  .door:hover:not(:disabled){transform:translateY(-2px) rotate(-1deg)}
+  .door:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .door.xmas{background:linear-gradient(145deg,#e4574a,var(--red));box-shadow:0 4px 0 #6b1c1c,0 6px 12px rgba(0,0,0,.35)}
+  .door.opened{background:var(--paper);box-shadow:inset 0 0 0 3px var(--gold),0 3px 8px rgba(0,0,0,.3)}
+  .door:disabled{filter:grayscale(.6) brightness(.7);cursor:not-allowed}
+  .pic{font-size:clamp(1.8rem,7.5vw,2.9rem);line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+  .nrow{display:flex;align-items:center;justify-content:center;gap:3px}
+  .nb{
+    min-width:1.7em;padding:1px 6px;border-radius:999px;color:#fff;background:#1f4e5f;text-align:center;
+    font-size:clamp(.8rem,3vw,1.05rem);font-weight:700;line-height:1.35;
+    text-shadow:0 1px 1px rgba(0,0,0,.35);box-shadow:0 1px 3px rgba(0,0,0,.35)
+  }
+  .nb.c1{background:#556b2f}
+  .nb.c2{background:#8c2f39}
+  .door.xmas .nb{background:#1f4e5f}
+  .st{font-size:.65rem;line-height:1;color:#fff8d6;text-shadow:0 0 3px rgba(0,0,0,.45);pointer-events:none}
+  .door.opened .st{color:var(--gold-d);text-shadow:none}
+  .chk{display:none;position:absolute;right:6px;top:3px;font-size:.9rem;color:#2f7d5b}
+  .door.opened .chk{display:block}
+  dialog{
+    border:0;border-radius:18px;padding:0;max-width:min(600px,94vw);width:100%;
+    background:var(--paper);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.6);
+  }
+  dialog::backdrop{background:rgba(20,5,12,.78)}
+  .card{padding:22px;text-align:center}
+  .num{display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:2px 14px;font-weight:700}
+  .big{font-size:3.2rem;line-height:1;margin-top:10px}
+  .la{font-size:clamp(1.3rem,4.8vw,1.8rem);font-style:italic;font-weight:700;margin:12px 0 6px;color:#4a1c2f;line-height:1.35}
+  .src{font-size:.9rem;color:#6b5a62;margin:0 0 6px}
+  .reveal{display:none;margin:12px auto 0;padding:12px 14px;border-radius:12px;text-align:left;line-height:1.5}
+  .reveal.show{display:block}
+  .reveal h3{margin:0 0 4px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em}
+  .reveal p{margin:0;font-size:1.05rem}
+  #rDe{background:#efe3c3}
+  #rIdea{background:#e1efe3}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+  button.act{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:#4a1c2f;color:#fff}
+  button.act.idea{background:#2f7d5b}
+  button.act.sec{background:#e6dcc0;color:var(--ink)}
+  button.act:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  footer{text-align:center;opacity:.75;font-size:.85rem;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main>
+  <h1>✦ Mit Seneca durch den Advent ✦</h1>
+  <p class="sub">24 Gedanken aus den Schriften Senecas – zum Übersetzen, Nachdenken und Ausprobieren</p>
+
+  <div class="bar">
+    <label><input type="checkbox" id="dateMode"> Adventsmodus (Türchen erst am jeweiligen Tag)</label>
+    <span class="progress" id="progress">0 / 24 geöffnet</span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <footer>Erst selbst übersetzen – dann die Übersetzung aufdecken!</footer>
+</main>
+
+<dialog id="dlg" aria-labelledby="laText">
+  <div class="card">
+    <span class="num" id="dNum"></span>
+    <div class="big" id="dIcon" aria-hidden="true"></div>
+    <p class="la" id="laText" lang="la"></p>
+    <p class="src" id="src"></p>
+
+    <div class="reveal" id="rDe"><h3>Übersetzung</h3><p id="deText"></p></div>
+    <div class="reveal" id="rIdea"><h3>Idee für den Alltag</h3><p id="ideaText"></p></div>
+
+    <div class="btns">
+      <button class="act" id="bDe">🇩🇪 Übersetzung zeigen</button>
+      <button class="act idea" id="bIdea">💡 Idee für den Alltag</button>
+      <button class="act sec" id="close">Schließen</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const S = [
+ {ic:"🧘", la:"Ita fac, mi Lucili: vindica te tibi!", src:"Seneca, Epistulae morales 1,1",
+  de:"Mach es so, mein Lucilius: Beanspruche dich für dich selbst!",
+  idea:"Nimm dir heute 15 Minuten nur für dich: Handy weg, Lieblingsmusik an, Tee trinken – ohne schlechtes Gewissen."},
+ {ic:"⏳", la:"Omnia, Lucili, aliena sunt, tempus tantum nostrum est.", src:"Seneca, Epistulae morales 1,3",
+  de:"Alles, Lucilius, ist fremdes Eigentum – nur die Zeit gehört uns.",
+  idea:"Führe heute ein kleines Zeit-Tagebuch: Schreibe abends auf, wofür du deine Zeit verwendet hast. Was würdest du morgen anders machen?"},
+ {ic:"🗓️", la:"Dum differtur vita, transcurrit.", src:"Seneca, Epistulae morales 1,2",
+  de:"Während das Leben aufgeschoben wird, eilt es vorüber.",
+  idea:"Such dir etwas, das du schon lange vor dir herschiebst (Zimmer, Mail, Anruf, Hausaufgabe), und fang heute nur 5 Minuten damit an."},
+ {ic:"📱", la:"Non exiguum temporis habemus, sed multum perdidimus.", src:"Seneca, De brevitate vitae 1,3",
+  de:"Wir haben nicht wenig Zeit, sondern haben viel davon verschwendet.",
+  idea:"Schau in deine Bildschirmzeit der letzten Woche. Streiche eine Gewohnheit (z. B. endloses Scrollen) für heute und nutze die Zeit anders."},
+ {ic:"🕯️", la:"Maximum vitae impedimentum est exspectatio, quae pendet ex crastino, perdit hodiernum.", src:"Seneca, De brevitate vitae 9,1",
+  de:"Das größte Hindernis des Lebens ist das Warten, das vom Morgen abhängt und das Heute verliert.",
+  idea:"Advent heißt „Ankunft“ – aber nicht nur Warten! Zünde eine Kerze an und tu heute bewusst etwas, auf das du sonst „bis Weihnachten“ wartest."},
+ {ic:"🧦", la:"Qui dedit beneficium, taceat; narret, qui accepit.", src:"Seneca, De beneficiis 2,11,2",
+  de:"Wer eine Wohltat erwiesen hat, soll schweigen; wer sie empfangen hat, soll davon erzählen.",
+  idea:"Nikolaustag: Bereite jemandem heimlich eine kleine Freude (Süßigkeit im Fach, Zettel mit netten Worten) – ohne dass er weiß, von wem."},
+ {ic:"📚", la:"Homines, dum docent, discunt.", src:"Seneca, Epistulae morales 7,8",
+  de:"Menschen lernen, indem sie lehren.",
+  idea:"Erkläre heute jemandem (Mitschüler, Geschwister, Großeltern) etwas, das du gerade gelernt hast – du wirst merken, was du selbst noch nicht verstanden hast."},
+ {ic:"🤝", la:"Nullius boni sine socio iucunda possessio est.", src:"Seneca, Epistulae morales 6,4",
+  de:"Der Besitz keines Gutes ist ohne einen Gefährten erfreulich.",
+  idea:"Teile heute etwas Schönes (ein Lied, ein Foto, ein Rezept, einen Witz) mit einem Freund oder einer Freundin."},
+ {ic:"❤️", la:"Si vis amari, ama.", src:"Seneca, Epistulae morales 9,6 (Zitat des Philosophen Hekaton)",
+  de:"Wenn du geliebt werden willst, dann liebe.",
+  idea:"Sag heute einer Person konkret, was du an ihr schätzt – und meine es genau so."},
+ {ic:"🌍", la:"Dum inter homines sumus, colamus humanitatem.", src:"Seneca, De ira 3,43,5",
+  de:"Solange wir unter Menschen sind, wollen wir die Menschlichkeit pflegen.",
+  idea:"Sag heute allen, denen du begegnest (Busfahrer, Kassiererin, Hausmeister), freundlich „Guten Morgen“ oder „Danke“ – und schau, was passiert."},
+ {ic:"👂", la:"Homo, sacra res homini.", src:"Seneca, Epistulae morales 95,33",
+  de:"Der Mensch ist dem Menschen etwas Heiliges.",
+  idea:"Hör heute einer Person ein ganzes Gespräch lang richtig zu: Handy weg, Blickkontakt, nachfragen."},
+ {ic:"🛍️", la:"Non qui parum habet, sed qui plus cupit, pauper est.", src:"Seneca, Epistulae morales 2,6",
+  de:"Nicht wer wenig hat, sondern wer mehr begehrt, ist arm.",
+  idea:"Geh deinen Wunschzettel durch: Streiche drei Dinge, die du nicht wirklich brauchst, und schreibe drei Dinge auf, für die du jetzt schon dankbar bist."},
+ {ic:"🎁", la:"Hoc habeo, quodcumque dedi.", src:"Seneca, De beneficiis 6,3,1 (zitierter Vers)",
+  de:"Das habe ich, was ich gegeben habe.",
+  idea:"Suche etwas aus, das du verschenken oder spenden kannst (Spielzeug, Kleidung, Bücher) – und freu dich darauf, wie es jemand anderem nützt."},
+ {ic:"🏡", la:"Ubicumque homo est, ibi beneficio locus est.", src:"Seneca, De vita beata 24,3",
+  de:"Wo immer ein Mensch ist, da ist Raum für eine Wohltat.",
+  idea:"Tu heute eine kleine Gefälligkeit ohne Aufforderung: Tür aufhalten, für die Familie den Tisch decken, dem Nachbarn etwas mitbringen."},
+ {ic:"🧗", la:"Non quia difficilia sunt non audemus, sed quia non audemus difficilia sunt.", src:"Seneca, Epistulae morales 104,26",
+  de:"Nicht weil es schwierig ist, wagen wir es nicht, sondern weil wir es nicht wagen, ist es schwierig.",
+  idea:"Wähle etwas, vor dem du dich scheust (eine Frage im Unterricht, eine Entschuldigung, ein Vorspielen), und wage es heute – klein anfangen reicht."},
+ {ic:"⭐", la:"Non est ad astra mollis e terris via.", src:"Seneca, Hercules furens 437",
+  de:"Es gibt keinen bequemen Weg von der Erde zu den Sternen.",
+  idea:"Nimm dir ein großes Ziel (Abitur, Sportziel, Instrument) und zerlege es in drei Schritte. Den ersten machst du heute."},
+ {ic:"⛵", la:"Ignoranti, quem portum petat, nullus suus ventus est.", src:"Seneca, Epistulae morales 71,3",
+  de:"Wer nicht weiß, welchen Hafen er ansteuert, dem weht kein Wind günstig.",
+  idea:"Schreibe drei konkrete Vorsätze für das neue Jahr auf – mit einem Satz dazu, wie du anfangen willst."},
+ {ic:"🧭", la:"Ducunt volentem fata, nolentem trahunt.", src:"Seneca, Epistulae morales 107,11 (nach Kleanthes)",
+  de:"Den Willigen führt das Schicksal, den Widerstrebenden schleift es mit.",
+  idea:"Nimm heute eine unvermeidliche Aufgabe (Lernen, Aufräumen, Familienbesuch) bewusst an und sage dir: „Ich will das jetzt.“ Beobachte, ob sie leichter wird."},
+ {ic:"🔍", la:"Aliena vitia in oculis habemus, a tergo nostra sunt.", src:"Seneca, De ira 2,28,8",
+  de:"Die Fehler anderer haben wir vor Augen, unsere eigenen im Rücken.",
+  idea:"Bevor du heute jemanden kritisierst, nenne dir zuerst einen eigenen Fehler. Gerade vor den Festtagen hilft das gegen Streit."},
+ {ic:"🕊️", la:"Initium est salutis notitia peccati.", src:"Seneca, Epistulae morales 28,9",
+  de:"Der Anfang der Besserung ist die Erkenntnis des Fehlers.",
+  idea:"Gibt es jemanden, bei dem du dich noch entschuldigen solltest? Mach heute den ersten Schritt – mit einem ehrlichen Satz."},
+ {ic:"🌱", la:"Tota vita discendum est vivere.", src:"Seneca, De brevitate vitae 7,3",
+  de:"Das ganze Leben lang muss man lernen zu leben.",
+  idea:"Seneca empfahl eine abendliche Rückschau: Was ist heute gut gelaufen? Was würde ich anders machen? Probiere es heute vor dem Einschlafen aus."},
+ {ic:"🎭", la:"Quemadmodum fabula, sic vita: non quam diu, sed quam bene acta sit, refert.", src:"Seneca, Epistulae morales 77,20",
+  de:"Wie bei einem Theaterstück kommt es beim Leben nicht darauf an, wie lange, sondern wie gut es gespielt wird.",
+  idea:"Plane für die Ferien eine Sache, auf die du in zehn Jahren gern zurückblickst, und halte sie mit einem Foto oder Eintrag fest."},
+ {ic:"👀", la:"Sic vive cum hominibus, tamquam deus videat; sic loquere cum deo, tamquam homines audiant.", src:"Seneca, Epistulae morales 10,5",
+  de:"Lebe so unter Menschen, als würde ein Gott zusehen; sprich so mit Gott, als würden Menschen zuhören.",
+  idea:"Handle heute einen Tag lang so, dass du nichts verstecken müsstest – im Netz, in der Familie und im Gespräch über andere."},
+ {ic:"🎄", la:"Disce gaudere. Res severa est verum gaudium.", src:"Seneca, Epistulae morales 23,3–4",
+  de:"Lerne dich zu freuen. Wahre Freude ist eine ernste Sache.",
+  idea:"Heiligabend: Genieße einen Moment ganz bewusst (Kerzenlicht, Essen, Lachen) – ohne Handy und ohne an morgen zu denken. Und: Frohe Weihnachten!"}
+];
+
+const KEY = "seneca-advent-opened";
+let opened = new Set();
+try { opened = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch(e){}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify([...opened])); } catch(e){} }
+
+const $ = id => document.getElementById(id);
+const grid = $("grid"), dlg = $("dlg");
+
+function todayAllowed(n){
+  const d = new Date();
+  if (d.getMonth() !== 11) return d.getMonth() > 11;
+  return n <= d.getDate();
+}
+function isLocked(n){ return $("dateMode").checked && !todayAllowed(n); }
+
+function render(){
+  grid.innerHTML = "";
+  S.forEach((s, i) => {
+    const n = i + 1;
+    const b = document.createElement("button");
+    b.className = "door" + (n === 24 ? " xmas" : "") + (opened.has(n) ? " opened" : "");
+    b.disabled = isLocked(n);
+    b.setAttribute("aria-label", "Türchen " + n + (opened.has(n) ? ", schon geöffnet" : ""));
+    b.innerHTML = '<span class="pic" aria-hidden="true">' + s.ic + '</span>'
+      + '<span class="nrow"><span class="st" aria-hidden="true">✦</span>'
+      + '<span class="nb c' + (n % 3) + '">' + n + '</span>'
+      + '<span class="st" aria-hidden="true">✦</span></span>'
+      + '<span class="chk" aria-hidden="true">✓</span>';
+    b.addEventListener("click", () => openDoor(n));
+    grid.appendChild(b);
+  });
+  $("progress").textContent = opened.size + " / 24 geöffnet";
+}
+
+function toggle(boxId, btnId, showText, hideText){
+  const box = $(boxId), btn = $(btnId);
+  const on = box.classList.toggle("show");
+  btn.textContent = on ? hideText : showText;
+}
+const T_DE = ["🇩🇪 Übersetzung zeigen", "🇩🇪 Übersetzung verbergen"];
+const T_ID = ["💡 Idee für den Alltag", "💡 Idee verbergen"];
+
+function openDoor(n){
+  const s = S[n-1];
+  $("dNum").textContent = "Türchen " + n;
+  $("dIcon").textContent = s.ic;
+  $("laText").textContent = s.la;
+  $("src").textContent = s.src;
+  $("deText").textContent = s.de;
+  $("ideaText").textContent = s.idea;
+  $("rDe").classList.remove("show"); $("rIdea").classList.remove("show");
+  $("bDe").textContent = T_DE[0]; $("bIdea").textContent = T_ID[0];
+  opened.add(n); save(); render();
+  if (!dlg.open) dlg.showModal();
+}
+
+$("bDe").addEventListener("click", () => toggle("rDe", "bDe", T_DE[0], T_DE[1]));
+$("bIdea").addEventListener("click", () => toggle("rIdea", "bIdea", T_ID[0], T_ID[1]));
+$("close").addEventListener("click", () => dlg.close());
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+$("dateMode").addEventListener("change", render);
+
+(function(){
+  const snow = $("snow");
+  for (let i = 0; i < 26; i++){
+    const f = document.createElement("span");
+    f.className = "flake"; f.textContent = "✦";
+    f.style.left = Math.random()*100 + "vw";
+    f.style.fontSize = (8 + Math.random()*12) + "px";
+    f.style.animationDuration = (10 + Math.random()*10) + "s";
+    f.style.animationDelay = (-Math.random()*15) + "s";
+    snow.appendChild(f);
+  }
+})();
+
+render();
+</script>
+</body>
+</html>
