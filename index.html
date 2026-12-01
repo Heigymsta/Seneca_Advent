@@ -84,7 +84,7 @@
   <p class="sub">24 Gedanken aus den Schriften Senecas – zum Übersetzen, Nachdenken und Ausprobieren</p>
 
   <div class="bar">
-    <label><input type="checkbox" id="dateMode"> Adventsmodus (Türchen erst am jeweiligen Tag)</label>
+    <span>🔒 Jedes Türchen öffnet sich erst an seinem Tag.</span>
     <span class="progress" id="progress">0 / 24 geöffnet</span>
   </div>
 
@@ -194,12 +194,12 @@ function save(){ try { localStorage.setItem(KEY, JSON.stringify([...opened])); }
 const $ = id => document.getElementById(id);
 const grid = $("grid"), dlg = $("dlg");
 
-function todayAllowed(n){
-  const d = new Date();
-  if (d.getMonth() !== 11) return d.getMonth() > 11;
-  return n <= d.getDate();
+const YEAR = 2026;
+/* Türchen n öffnet sich ab 00:00 Uhr am n. Dezember. Zum Testen: Adresse mit #alle aufrufen. */
+function isLocked(n){
+  if (location.hash === "#alle") return false;
+  return new Date() < new Date(YEAR, 11, n);
 }
-function isLocked(n){ return $("dateMode").checked && !todayAllowed(n); }
 
 function render(){
   grid.innerHTML = "";
@@ -208,7 +208,8 @@ function render(){
     const b = document.createElement("button");
     b.className = "door" + (n === 24 ? " xmas" : "") + (opened.has(n) ? " opened" : "");
     b.disabled = isLocked(n);
-    b.setAttribute("aria-label", "Türchen " + n + (opened.has(n) ? ", schon geöffnet" : ""));
+    b.setAttribute("aria-label", "Türchen " + n + (b.disabled ? ", noch gesperrt" : opened.has(n) ? ", schon geöffnet" : ""));
+    if (b.disabled) b.title = "Öffnet sich am " + n + ". Dezember";
     b.innerHTML = '<span class="pic" aria-hidden="true">' + s.ic + '</span>'
       + '<span class="nrow"><span class="st" aria-hidden="true">✦</span>'
       + '<span class="nb c' + (n % 3) + '">' + n + '</span>'
@@ -246,7 +247,9 @@ $("bDe").addEventListener("click", () => toggle("rDe", "bDe", T_DE[0], T_DE[1]))
 $("bIdea").addEventListener("click", () => toggle("rIdea", "bIdea", T_ID[0], T_ID[1]));
 $("close").addEventListener("click", () => dlg.close());
 dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
-$("dateMode").addEventListener("change", render);
+window.addEventListener("hashchange", render);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
+setInterval(render, 5 * 60 * 1000);
 
 (function(){
   const snow = $("snow");
